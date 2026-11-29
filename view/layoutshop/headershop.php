@@ -95,7 +95,8 @@
                     <span class="badge">0</span>
                 </a>
 
-                <a href="" class="btn border">
+                <!-- Link menuju halaman keranjang -->
+                <a href="<?= base_url('Sewa_C/keranjang') ?>" class="btn border">
                     <i class="fas fa-shopping-cart text-info"></i>
                     <span class="badge"><?= $dtkeranjang ?></span>
                 </a>
