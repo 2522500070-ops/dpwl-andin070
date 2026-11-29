@@ -27,7 +27,7 @@
                             <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown">Pages</a>
                             <div class="dropdown-menu rounded-0 m-0">
                                 <a href="<?= base_url('Sewa_C/keranjang') ?>" class="dropdown-item">Shopping Cart</a>
-                                <a href="#" class="dropdown-item">Checkout</a>
+                                <a href="<?= base_url('Sewa_C/checkout') ?>" class="dropdown-item">Checkout</a>
                             </div>
                         </div>
                         <a href="#" class="nav-item nav-link">Contact</a>
