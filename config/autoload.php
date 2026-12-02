@@ -6,7 +6,8 @@ spl_autoload_register(function ($namacontroller) {
         'config/',
         'core/',
         'controller/c_master/',
-        'controller/c_shop/'
+        'controller/c_shop/',
+        'controller/c_transaksi/'
     ];
 
     foreach ($paths as $path) {
