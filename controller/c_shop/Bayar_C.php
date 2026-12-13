@@ -39,15 +39,30 @@ class Bayar_C extends Controller
         $cekdata = $this->load->model('m_shop/sewa_M');
         $sewa = $this->load->model('m_shop/Bayar_M');
         $dt['kdbyr'] = $sewa->buat_kode_bayar();
-        $dt['dtbayar'] = $sewa->databyr($this->session->userdata('EmailPlg'));
+
+        // Mengambil data pembayaran berdasarkan kode sewa yang dipilih
+        $dt['dtbayar'] = $sewa->databyr($email, $kode_sewa);
+
+        // Memastikan data pembayaran ditemukan
+        if (empty($dt['dtbayar'])) {
+            echo "<script>
+                alert('Data penyewaan tidak ditemukan!');
+                window.location.href = '" . base_url('Bayar_C/daftarPembayaran') . "';
+            </script>";
+            exit;
+        }
+
         $total = 0;
         foreach ($dt['dtbayar'] as $row) {
             $total = $total + ($row['hrg_sewa'] * $row['n_hari']);
         }
+
         $dt['total_sewa'] = $total;
-        $dt['dp'] = $total*(30/100);
-        $dt['sisa'] = $total-$dt['dp'];
+        $dt['dp'] = $total * (30 / 100);
+        $dt['sisa'] = $total - $dt['dp'];
+
         $dt['dtkeranjang'] = $cekdata->DataKeranjang($this->session->userdata('EmailPlg'));
+
         $this->load->view('layoutshop/headershop', $dt);
         $this->load->view('layoutshop/menushop');
         $this->load->view('v_master_shop/bayar_view', $dt);

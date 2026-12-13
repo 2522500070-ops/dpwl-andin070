@@ -1,11 +1,12 @@
 <?php
 class Mobil_M extends Model
 {
-    // Menampilkan semua data mobil
+    // Menampilkan semua data mobil yang tersedia
     public function datamobil()
     {
         $sql = $this->db->prepare(
-            "SELECT * FROM mobil"
+            "SELECT * FROM mobil
+             WHERE status_unit = 'Tersedia'"
         );
 
         $sql->execute();

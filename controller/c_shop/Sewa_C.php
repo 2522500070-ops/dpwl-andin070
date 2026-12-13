@@ -281,4 +281,125 @@ class Sewa_C extends Controller
             </script>";
         }
     }
+
+    // Function Simpan Pembayaran
+    public function simpanPembayaran($kode_sewa)
+    {
+        // Ambil email pelanggan dari session
+        $email = $this->session->userdata('EmailPlg');
+
+        if (!$email) {
+            echo "<script>
+                alert('Silakan login terlebih dahulu!');
+                window.history.back();
+            </script>";
+            exit;
+        }
+
+        // Cek kode sewa milik pelanggan
+        $bayar = $this->load->model('m_shop/Bayar_M');
+        $databayar = $bayar->databyr($email, $kode_sewa);
+
+        $total = 0;
+        $data_ditemukan = false;
+
+        foreach ($databayar as $row) {
+            if ($row['kode_sewa'] == $kode_sewa) {
+                $total += $row['hrg_sewa'] * $row['n_hari'];
+                $data_ditemukan = true;
+            }
+        }
+
+        if (!$data_ditemukan) {
+            echo "<script>
+                alert('Data penyewaan tidak ditemukan!');
+                window.location.href = '" . base_url('Bayar_C/daftarPembayaran') . "';
+            </script>";
+            exit;
+        }
+
+        // Validasi file bukti transfer
+        if (!isset($_FILES['ft_byr']) || $_FILES['ft_byr']['error'] !== UPLOAD_ERR_OK) {
+            echo "<script>
+                alert('Silakan pilih file bukti transfer terlebih dahulu!');
+                window.history.back();
+            </script>";
+            exit;
+        }
+
+        $file = $_FILES['ft_byr'];
+        $ekstensi = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+        $ekstensi_valid = ['jpg', 'jpeg', 'png'];
+
+        if (!in_array($ekstensi, $ekstensi_valid)) {
+            echo "<script>
+                alert('Format file harus JPG, JPEG, atau PNG!');
+                window.history.back();
+            </script>";
+            exit;
+        }
+
+        if ($file['size'] > 2 * 1024 * 1024) {
+            echo "<script>
+                alert('Ukuran file maksimal 2 MB!');
+                window.history.back();
+            </script>";
+            exit;
+        }
+
+        // Siapkan folder penyimpanan bukti pembayaran
+        $folder = 'assets/bukti_pembayaran/';
+
+        if (!is_dir($folder)) {
+            mkdir($folder, 0777, true);
+        }
+
+        // Buat nama file unik
+        $nama_file = 'BY_' . time() . '_' . basename($file['name']);
+        $lokasi_file = $folder . $nama_file;
+
+        // Upload file
+        if (!move_uploaded_file($file['tmp_name'], $lokasi_file)) {
+            echo "<script>
+                alert('Gagal mengupload bukti pembayaran!');
+                window.history.back();
+            </script>";
+            exit;
+        }
+
+        // Hitung DP 30%
+        $dp = $total * 0.30;
+
+        // Siapkan data pembayaran
+        $data_bayar = [
+            'kode_bayar'  => $bayar->buat_kode_bayar(),
+            'tgl_wkt_byr' => date('Y-m-d H:i:s'),
+            'ft_byr'      => $lokasi_file,
+            'mtode_byr'   => 'Transfer Bank',
+            'jns_byr'     => 'DP',
+            'nominal'     => $dp,
+            'sttus_byr'   => 'Menunggu Verifikasi',
+            'kode_sewa'   => $kode_sewa
+        ];
+
+        // Simpan data pembayaran ke tabel bayar
+        $hasil = $bayar->simpanPembayaran($data_bayar);
+
+        if ($hasil) {
+            echo "<script>
+                alert('Bukti pembayaran berhasil dikirim. Silakan tunggu verifikasi!');
+                window.location.href = '" . base_url('Bayar_C/daftarPembayaran') . "';
+            </script>";
+        } else {
+            // Hapus file jika penyimpanan database gagal
+            if (file_exists($lokasi_file)) {
+                unlink($lokasi_file);
+            }
+
+            echo "<script>
+                alert('Gagal menyimpan data pembayaran!');
+                window.history.back();
+            </script>";
+        }
+    }
 }

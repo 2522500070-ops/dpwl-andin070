@@ -63,7 +63,7 @@ class Bayar_M extends Model
     }
 
     // Menampilkan Data Pembayaran
-    public function databyr($email)
+    public function databyr($email, $kode_sewa)
     {
         $stmt = $this->db->prepare(
             "SELECT *
@@ -72,13 +72,43 @@ class Bayar_M extends Model
              AND sewa.user_plg = penyewa.user_plg070
              AND pilih.no_plat = mobil.no_plat
              AND sewa.user_plg = ?
+             AND sewa.kode_sewa = ?
              ORDER BY sewa.kode_sewa DESC"
         );
 
-        $stmt->bind_param("s", $email);
+        $stmt->bind_param("ss", $email, $kode_sewa);
         $stmt->execute();
 
         $hasil = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+
+        $stmt->close();
+
+        return $hasil;
+    }
+
+    // Menyimpan Data Pembayaran
+    public function simpanPembayaran($data)
+    {
+        $stmt = $this->db->prepare(
+            "INSERT INTO bayar
+            (kode_bayar, tgl_wkt_byr, ft_byr, mtode_byr,
+             jns_byr, nominal, sttus_byr, kode_sewa)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+        );
+
+        $stmt->bind_param(
+            "sssssdss",
+            $data['kode_bayar'],
+            $data['tgl_wkt_byr'],
+            $data['ft_byr'],
+            $data['mtode_byr'],
+            $data['jns_byr'],
+            $data['nominal'],
+            $data['sttus_byr'],
+            $data['kode_sewa']
+        );
+
+        $hasil = $stmt->execute();
 
         $stmt->close();
 
