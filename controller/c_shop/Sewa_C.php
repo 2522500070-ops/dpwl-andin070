@@ -387,7 +387,7 @@ class Sewa_C extends Controller
 
         if ($hasil) {
             echo "<script>
-                alert('Bukti pembayaran berhasil dikirim. Silakan tunggu verifikasi!');
+                alert('Pembayaran DP berhasil dikirim. Silakan tunggu verifikasi!');
                 window.location.href = '" . base_url('Bayar_C/daftarPembayaran') . "';
             </script>";
         } else {
