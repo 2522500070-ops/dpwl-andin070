@@ -99,17 +99,108 @@
                                 </td>
 
                                 <td>
-                                    <span class="badge badge-success">
-                                        <?= htmlspecialchars($row['status_sewa']) ?>
-                                    </span>
+                                    <?php if ($row['status_sewa'] == 'Keranjang') : ?>
+
+                                        <span class="badge badge-secondary">
+                                            <?= htmlspecialchars($row['status_sewa']) ?>
+                                        </span>
+
+                                    <?php elseif ($row['status_sewa'] == 'Verifikasi'
+                                        || $row['status_sewa'] == 'Diajukan') : ?>
+
+                                        <span class="badge badge-success">
+                                            <?= htmlspecialchars($row['status_sewa']) ?>
+                                        </span>
+
+                                    <?php elseif ($row['status_sewa'] == 'DP') : ?>
+
+                                        <span class="badge badge-info">
+                                            <?= htmlspecialchars($row['status_sewa']) ?>
+                                        </span>
+
+                                    <?php elseif ($row['status_sewa'] == 'Lunas') : ?>
+
+                                        <span class="badge badge-success">
+                                            <?= htmlspecialchars($row['status_sewa']) ?>
+                                        </span>
+
+                                    <?php else : ?>
+
+                                        <span class="badge badge-warning">
+                                            <?= htmlspecialchars($row['status_sewa']) ?>
+                                        </span>
+
+                                    <?php endif; ?>
                                 </td>
 
                                 <td>
-                                    <a href="<?= base_url('Bayar_C/pembayaran/' . $row['kode_sewa']) ?>"
-                                       class="btn btn-success btn-sm">
-                                        <i class="fas fa-money-bill"></i>
-                                        Pembayaran
-                                    </a>
+                                    <?php if ($row['status_sewa'] == 'Keranjang') : ?>
+
+                                        <button type="button"
+                                                class="btn btn-secondary btn-sm"
+                                                disabled>
+                                            <i class="fas fa-money-bill"></i>
+                                            Pembayaran
+                                        </button>
+
+                                    <?php elseif ($row['status_sewa'] == 'Verifikasi'
+                                        || $row['status_sewa'] == 'Diajukan') : ?>
+
+                                        <?php if (!empty($row['mobil_tidak_tersedia'])) : ?>
+
+                                            <button type="button"
+                                                    class="btn btn-secondary btn-sm"
+                                                    disabled>
+                                                <i class="fas fa-money-bill"></i>
+                                                Pembayaran
+                                            </button>
+
+                                        <?php else : ?>
+
+                                            <a href="<?= base_url('Bayar_C/pembayaran/' . $row['kode_sewa']) ?>"
+                                               class="btn btn-success btn-sm">
+                                                <i class="fas fa-money-bill"></i>
+                                                Pembayaran
+                                            </a>
+
+                                        <?php endif; ?>
+
+                                    <?php elseif ($row['status_sewa'] == 'DP') : ?>
+
+                                        <button type="button"
+                                                class="btn btn-secondary btn-sm"
+                                                disabled>
+                                            <i class="fas fa-money-bill"></i>
+                                            Pembayaran
+                                        </button>
+
+                                        <br>
+
+                                        <a href="<?= base_url('Bayar_C/pelunasan/' . $row['kode_sewa']) ?>"
+                                           class="btn btn-danger btn-sm mt-1">
+                                            <i class="fas fa-money-bill"></i>
+                                            Pelunasan
+                                        </a>
+
+                                    <?php elseif ($row['status_sewa'] == 'Lunas') : ?>
+
+                                        <button type="button"
+                                                class="btn btn-secondary btn-sm"
+                                                disabled>
+                                            <i class="fas fa-money-bill"></i>
+                                            Pembayaran
+                                        </button>
+
+                                        <br>
+
+                                        <button type="button"
+                                                class="btn btn-secondary btn-sm mt-1"
+                                                disabled>
+                                            <i class="fas fa-money-bill"></i>
+                                            Pelunasan
+                                        </button>
+
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

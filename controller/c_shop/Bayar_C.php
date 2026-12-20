@@ -38,6 +38,36 @@ class Bayar_C extends Controller
 
         $cekdata = $this->load->model('m_shop/sewa_M');
         $sewa = $this->load->model('m_shop/Bayar_M');
+
+        // Mengecek status penyewaan dan ketersediaan mobil
+        $cek = $sewa->cekKelayakanDP($email, $kode_sewa);
+
+        if (empty($cek)) {
+            echo "<script>
+                alert('Data penyewaan tidak ditemukan!');
+                window.location.href = '" . base_url('Bayar_C/daftarPembayaran') . "';
+            </script>";
+            exit;
+        }
+
+        // Memastikan status sewa sudah dapat melakukan pembayaran DP
+        if (!in_array($cek['status_sewa'], ['Verifikasi', 'Diajukan'])) {
+            echo "<script>
+                alert('Transaksi ini belum dapat melakukan pembayaran DP!');
+                window.location.href = '" . base_url('Bayar_C/daftarPembayaran') . "';
+            </script>";
+            exit;
+        }
+
+        // Memastikan mobil belum disewa pelanggan lain
+        if (!empty($cek['mobil_tidak_tersedia'])) {
+            echo "<script>
+                alert('Mobil sudah disewa oleh pelanggan lain dan tidak dapat dibayar!');
+                window.location.href = '" . base_url('Bayar_C/daftarPembayaran') . "';
+            </script>";
+            exit;
+        }
+
         $dt['kdbyr'] = $sewa->buat_kode_bayar();
 
         // Mengambil data pembayaran berdasarkan kode sewa yang dipilih

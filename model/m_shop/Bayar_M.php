@@ -31,8 +31,17 @@ class Bayar_M extends Model
                     DISTINCT mobil.nm_mobil
                     SEPARATOR '||'
                 ) AS nm_mobil,
+                MAX(
+                    CASE
+                        WHEN mobil.status_unit = 'Disewa' THEN 1
+                        ELSE 0
+                    END
+                ) AS mobil_tidak_tersedia,
                 SUM(pilih.hrg_sewa * pilih.n_hari) AS total_sewa,
-                SUM(pilih.hrg_sewa * pilih.n_hari) * 30 / 100 AS dp
+                SUM(pilih.hrg_sewa * pilih.n_hari) * 30 / 100 AS dp,
+                bayar.jns_byr,
+                bayar.sttus_byr,
+                bayar.nominal
              FROM sewa
              INNER JOIN penyewa
                 ON sewa.user_plg = penyewa.user_plg070
@@ -40,6 +49,8 @@ class Bayar_M extends Model
                 ON sewa.kode_sewa = pilih.kode_sewa
              INNER JOIN mobil
                 ON pilih.no_plat = mobil.no_plat
+             LEFT JOIN bayar
+                ON sewa.kode_sewa = bayar.kode_sewa
              WHERE sewa.user_plg = ?
              GROUP BY
                 sewa.kode_sewa,
@@ -48,7 +59,10 @@ class Bayar_M extends Model
                 sewa.tgl_mulai,
                 sewa.tgl_selesai,
                 sewa.wkt_ambil,
-                sewa.status_sewa
+                sewa.status_sewa,
+                bayar.jns_byr,
+                bayar.sttus_byr,
+                bayar.nominal
              ORDER BY sewa.kode_sewa DESC"
         );
 
@@ -56,6 +70,38 @@ class Bayar_M extends Model
         $stmt->execute();
 
         $hasil = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+
+        $stmt->close();
+
+        return $hasil;
+    }
+
+    // Mengecek Kelayakan Pembayaran DP
+    public function cekKelayakanDP($email, $kode_sewa)
+    {
+        $stmt = $this->db->prepare(
+            "SELECT
+                sewa.status_sewa,
+                MAX(
+                    CASE
+                        WHEN mobil.status_unit = 'Disewa' THEN 1
+                        ELSE 0
+                    END
+                ) AS mobil_tidak_tersedia
+             FROM sewa
+             INNER JOIN pilih
+                ON sewa.kode_sewa = pilih.kode_sewa
+             INNER JOIN mobil
+                ON pilih.no_plat = mobil.no_plat
+             WHERE sewa.user_plg = ?
+             AND sewa.kode_sewa = ?
+             GROUP BY sewa.kode_sewa, sewa.status_sewa"
+        );
+
+        $stmt->bind_param("ss", $email, $kode_sewa);
+        $stmt->execute();
+
+        $hasil = $stmt->get_result()->fetch_assoc();
 
         $stmt->close();
 

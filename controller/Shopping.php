@@ -4,7 +4,12 @@ class Shopping extends Controller
     public function index()
     {
         $cekdata = $this->load->model('m_master/Mobil_M');
+
+        // Data mobil yang tersedia untuk contentshop
         $dt['dtmobil'] = $cekdata->datamobil();
+
+        // Semua data mobil untuk slidershop
+        $dt['dtslider'] = $cekdata->datamobilSemua();
 
         $dt['EmPlg'] = $this->session->userdata('EmailPlg');
         $dt['NmPlg'] = $this->session->userdata('NmPlg');

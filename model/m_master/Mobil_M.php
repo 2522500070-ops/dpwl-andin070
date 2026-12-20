@@ -14,6 +14,18 @@ class Mobil_M extends Model
         return $sql->get_result()->fetch_all(MYSQLI_ASSOC);
     }
 
+    // Menampilkan semua data mobil untuk Slider
+    public function datamobilSemua()
+    {
+        $sql = $this->db->prepare(
+            "SELECT * FROM mobil"
+        );
+
+        $sql->execute();
+
+        return $sql->get_result()->fetch_all(MYSQLI_ASSOC);
+    }
+
     // Mengecek nomor plat
     public function cekplat($no_plat)
     {
@@ -148,5 +160,21 @@ class Mobil_M extends Model
     public function HapusDtMobil($no_plat)
     {
         return $this->hapus($no_plat);
+    }
+
+    // Mengubah status mobil berdasarkan kode sewa
+    public function ubahStatusMobil($kode_sewa, $status)
+    {
+        $sql = $this->db->prepare(
+            "UPDATE mobil
+             INNER JOIN pilih
+                ON mobil.no_plat = pilih.no_plat
+             SET mobil.status_unit = ?
+             WHERE pilih.kode_sewa = ?"
+        );
+
+        $sql->bind_param("ss", $status, $kode_sewa);
+
+        return $sql->execute();
     }
 }

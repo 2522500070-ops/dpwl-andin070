@@ -247,4 +247,42 @@ class Sewa_M extends Model
 
         return $hasil;
     }
+
+    // Function Update Status Setelah Pembayaran DP
+    public function updateStatusDP($kode_sewa)
+    {
+        $this->db->begin_transaction();
+
+        // Update status penyewaan menjadi DP
+        $stmt1 = $this->db->prepare(
+            "UPDATE sewa
+             SET status_sewa = 'DP'
+             WHERE kode_sewa = ?"
+        );
+
+        $stmt1->bind_param("s", $kode_sewa);
+        $hasil1 = $stmt1->execute();
+        $stmt1->close();
+
+        // Update status mobil menjadi Disewa
+        $stmt2 = $this->db->prepare(
+            "UPDATE mobil
+             INNER JOIN pilih
+                ON mobil.no_plat = pilih.no_plat
+             SET mobil.status_unit = 'Disewa'
+             WHERE pilih.kode_sewa = ?"
+        );
+
+        $stmt2->bind_param("s", $kode_sewa);
+        $hasil2 = $stmt2->execute();
+        $stmt2->close();
+
+        if ($hasil1 && $hasil2) {
+            $this->db->commit();
+            return true;
+        } else {
+            $this->db->rollback();
+            return false;
+        }
+    }
 }

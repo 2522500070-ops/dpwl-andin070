@@ -386,10 +386,23 @@ class Sewa_C extends Controller
         $hasil = $bayar->simpanPembayaran($data_bayar);
 
         if ($hasil) {
-            echo "<script>
-                alert('Pembayaran DP berhasil dikirim. Silakan tunggu verifikasi!');
-                window.location.href = '" . base_url('Bayar_C/daftarPembayaran') . "';
-            </script>";
+
+            // Update status penyewaan dan status mobil setelah DP
+            $sewa = $this->load->model('m_shop/Sewa_M');
+            $status = $sewa->updateStatusDP($kode_sewa);
+
+            if ($status) {
+                echo "<script>
+                    alert('Pembayaran DP berhasil dikirim. Silakan tunggu verifikasi!');
+                    window.location.href = '" . base_url('Bayar_C/daftarPembayaran') . "';
+                </script>";
+            } else {
+                echo "<script>
+                    alert('Pembayaran berhasil disimpan, tetapi status penyewaan dan mobil gagal diperbarui. Silakan hubungi admin!');
+                    window.location.href = '" . base_url('Bayar_C/daftarPembayaran') . "';
+                </script>";
+            }
+
         } else {
             // Hapus file jika penyimpanan database gagal
             if (file_exists($lokasi_file)) {
