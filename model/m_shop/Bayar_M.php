@@ -112,12 +112,21 @@ class Bayar_M extends Model
     public function databyr($email, $kode_sewa)
     {
         $stmt = $this->db->prepare(
-            "SELECT *
-             FROM sewa, pilih, penyewa, mobil
-             WHERE sewa.kode_sewa = pilih.kode_sewa
-             AND sewa.user_plg = penyewa.user_plg070
-             AND pilih.no_plat = mobil.no_plat
-             AND sewa.user_plg = ?
+            "SELECT
+                sewa.*,
+                pilih.*,
+                penyewa.*,
+                penyewa.nm_lngkp070 AS nm_lngkp,
+                penyewa.no_hp070 AS no_hp,
+                mobil.*
+             FROM sewa
+             INNER JOIN pilih
+                ON sewa.kode_sewa = pilih.kode_sewa
+             INNER JOIN penyewa
+                ON sewa.user_plg = penyewa.user_plg070
+             INNER JOIN mobil
+                ON pilih.no_plat = mobil.no_plat
+             WHERE sewa.user_plg = ?
              AND sewa.kode_sewa = ?
              ORDER BY sewa.kode_sewa DESC"
         );
@@ -138,12 +147,14 @@ class Bayar_M extends Model
         $stmt = $this->db->prepare(
             "INSERT INTO bayar
             (kode_bayar, tgl_wkt_byr, ft_byr, mtode_byr,
-             jns_byr, nominal, sttus_byr, kode_sewa)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+             jns_byr, nominal, sttus_byr, tgl_wkt_ver, kode_sewa)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
         );
 
+        $tgl_wkt_ver = $data['tgl_wkt_ver'] ?? null;
+
         $stmt->bind_param(
-            "sssssdss",
+            "sssssdsss",
             $data['kode_bayar'],
             $data['tgl_wkt_byr'],
             $data['ft_byr'],
@@ -151,8 +162,27 @@ class Bayar_M extends Model
             $data['jns_byr'],
             $data['nominal'],
             $data['sttus_byr'],
+            $tgl_wkt_ver,
             $data['kode_sewa']
         );
+
+        $hasil = $stmt->execute();
+
+        $stmt->close();
+
+        return $hasil;
+    }
+
+    // Function Verifikasi Pembayaran
+    public function ver_bayar($kode_bayar)
+    {
+        $sql = "UPDATE bayar
+                SET sttus_byr = 'Lunas',
+                    tgl_wkt_ver = NOW()
+                WHERE kode_bayar = ?";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->bind_param("s", $kode_bayar);
 
         $hasil = $stmt->execute();
 

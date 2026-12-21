@@ -285,4 +285,66 @@ class Sewa_M extends Model
             return false;
         }
     }
+
+    // Function Data Bayar
+    public function databayar()
+    {
+        $sql = "SELECT
+                    b.kode_bayar,
+                    b.tgl_wkt_byr,
+                    b.ft_byr,
+                    b.mtode_byr,
+                    b.jns_byr,
+                    b.nominal,
+                    b.sttus_byr,
+                    b.tgl_wkt_ver,
+                    x.kode_sewa,
+                    x.tgl_mulai,
+                    x.tgl_selesai,
+                    x.wkt_ambil,
+                    x.status_sewa,
+                    p.nm_lngkp070 AS nm_lngkp,
+                    p.no_hp070 AS no_hp,
+                    GROUP_CONCAT(
+                        DISTINCT CONCAT(d.no_plat, ' - ', m.nm_mobil)
+                        SEPARATOR '<br>'
+                    ) AS daftar_mobil,
+                    SUM(d.hrg_sewa * d.n_hari) AS total_sewa,
+                    SUM(d.hrg_sewa * d.n_hari) * 0.30 AS dp,
+                    SUM(d.hrg_sewa * d.n_hari) * 0.70 AS sisa
+                FROM bayar b
+                JOIN sewa x
+                    ON b.kode_sewa = x.kode_sewa
+                JOIN penyewa p
+                    ON x.user_plg = p.user_plg070
+                JOIN pilih d
+                    ON x.kode_sewa = d.kode_sewa
+                JOIN mobil m
+                    ON d.no_plat = m.no_plat
+                GROUP BY
+                    b.kode_bayar,
+                    b.tgl_wkt_byr,
+                    b.ft_byr,
+                    b.mtode_byr,
+                    b.jns_byr,
+                    b.nominal,
+                    b.sttus_byr,
+                    b.tgl_wkt_ver,
+                    x.kode_sewa,
+                    x.tgl_mulai,
+                    x.tgl_selesai,
+                    x.wkt_ambil,
+                    x.status_sewa,
+                    p.nm_lngkp070,
+                    p.no_hp070
+                ORDER BY b.kode_bayar DESC";
+
+        $hasil = $this->db->query($sql);
+
+        if ($hasil) {
+            return $hasil->fetch_all(MYSQLI_ASSOC);
+        }
+
+        return [];
+    }
 }
