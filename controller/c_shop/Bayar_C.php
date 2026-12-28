@@ -253,4 +253,34 @@ class Bayar_C extends Controller
 
         exit;
     }
+
+    // Menampilkan Bukti Pembayaran untuk Cetak Kwitansi
+    public function cetak_kwitansi($kode_bayar)
+    {
+        $sewa = $this->load->model('m_shop/Bayar_M');
+
+        // Mengambil data pembayaran berdasarkan kode pembayaran
+        $dt['dtkwitansi'] = $sewa->cetakKwitansi($kode_bayar);
+
+        // Memastikan data pembayaran ditemukan
+        if (empty($dt['dtkwitansi'])) {
+            echo "<script>
+                alert('Data pembayaran tidak ditemukan!');
+                window.history.back();
+            </script>";
+            exit;
+        }
+
+        // Memastikan pembayaran sudah lunas
+        if ($dt['dtkwitansi'][0]['sttus_byr'] != 'Lunas') {
+            echo "<script>
+                alert('Pembayaran belum diverifikasi!');
+                window.history.back();
+            </script>";
+            exit;
+        }
+
+        // Menampilkan halaman bukti pembayaran
+        $this->load->view('v_master_shop/kwitansi_view', $dt);
+    }
 }

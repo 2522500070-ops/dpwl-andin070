@@ -165,6 +165,46 @@ class Bayar_M extends Model
         return $hasil;
     }
 
+    // Mengambil Data untuk Cetak Kwitansi
+    public function cetakKwitansi($kode_bayar)
+    {
+        $stmt = $this->db->prepare(
+            "SELECT
+                bayar.kode_bayar,
+                bayar.tgl_wkt_byr,
+                bayar.jns_byr,
+                bayar.mtode_byr,
+                bayar.nominal,
+                bayar.sttus_byr,
+                sewa.kode_sewa,
+                penyewa.nm_lngkp070 AS nm_lngkp,
+                penyewa.no_hp070 AS no_hp,
+                mobil.no_plat,
+                mobil.nm_mobil,
+                mobil.transmisi
+             FROM bayar
+             INNER JOIN sewa
+                ON bayar.kode_sewa = sewa.kode_sewa
+             INNER JOIN penyewa
+                ON sewa.user_plg = penyewa.user_plg070
+             INNER JOIN pilih
+                ON sewa.kode_sewa = pilih.kode_sewa
+             INNER JOIN mobil
+                ON pilih.no_plat = mobil.no_plat
+             WHERE bayar.kode_bayar = ?
+             ORDER BY mobil.nm_mobil ASC"
+        );
+
+        $stmt->bind_param("s", $kode_bayar);
+        $stmt->execute();
+
+        $hasil = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+
+        $stmt->close();
+
+        return $hasil;
+    }
+
     // Function Verifikasi Pembayaran
     public function ver_bayar($kode_bayar)
     {

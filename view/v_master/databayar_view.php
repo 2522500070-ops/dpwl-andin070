@@ -90,16 +90,31 @@
                                                 <!-- Aksi -->
                                                 <td>
                                                     <?php if ($s['sttus_byr'] == 'Menunggu Verifikasi') : ?>
+
                                                         <a href="<?= base_url('Bayar_C/verifikasi_bayar/' . $s['kode_bayar']) ?>"
-                                                            class="btn btn-success btn-sm"
-                                                            onclick="return confirm('Apakah Anda yakin ingin memverifikasi transaksi ini?')">
+                                                           class="btn btn-success btn-sm"
+                                                           onclick="return confirm('Apakah Anda yakin ingin memverifikasi transaksi ini?')">
                                                             <i class="fas fa-check"></i>
                                                             Verifikasi
                                                         </a>
+
                                                     <?php else : ?>
+
                                                         <button class="btn btn-secondary btn-sm" disabled>
                                                             Verifikasi Bayar Selesai
                                                         </button>
+
+                                                        <br>
+
+                                                        <?php if ($s['sttus_byr'] == 'Lunas') : ?>
+                                                            <a href="<?= base_url('Bayar_C/cetak_kwitansi/' . $s['kode_bayar']) ?>"
+                                                               class="btn btn-success btn-sm mt-1"
+                                                               target="_blank">
+                                                                <i class="fas fa-print"></i>
+                                                                Cetak Kwitansi
+                                                            </a>
+                                                        <?php endif; ?>
+
                                                     <?php endif; ?>
                                                 </td>
                                             </tr>
