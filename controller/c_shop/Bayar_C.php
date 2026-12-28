@@ -281,6 +281,6 @@ class Bayar_C extends Controller
         }
 
         // Menampilkan halaman bukti pembayaran
-        $this->load->view('v_master_shop/kwitansi_view', $dt);
+        $this->load->view('v_master/kwitansi_view', $dt);
     }
 }
