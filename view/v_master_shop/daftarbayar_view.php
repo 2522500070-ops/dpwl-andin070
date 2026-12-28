@@ -155,6 +155,12 @@
                                                 Pembayaran
                                             </button>
 
+                                            <br>
+
+                                            <small class="text-danger d-block mt-1">
+                                                Mobil sudah disewa
+                                            </small>
+
                                         <?php else : ?>
 
                                             <a href="<?= base_url('Bayar_C/pembayaran/' . $row['kode_sewa']) ?>"

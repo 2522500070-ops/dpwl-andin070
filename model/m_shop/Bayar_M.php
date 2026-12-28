@@ -38,10 +38,7 @@ class Bayar_M extends Model
                     END
                 ) AS mobil_tidak_tersedia,
                 SUM(pilih.hrg_sewa * pilih.n_hari) AS total_sewa,
-                SUM(pilih.hrg_sewa * pilih.n_hari) * 30 / 100 AS dp,
-                bayar.jns_byr,
-                bayar.sttus_byr,
-                bayar.nominal
+                SUM(pilih.hrg_sewa * pilih.n_hari) * 30 / 100 AS dp
              FROM sewa
              INNER JOIN penyewa
                 ON sewa.user_plg = penyewa.user_plg070
@@ -49,8 +46,6 @@ class Bayar_M extends Model
                 ON sewa.kode_sewa = pilih.kode_sewa
              INNER JOIN mobil
                 ON pilih.no_plat = mobil.no_plat
-             LEFT JOIN bayar
-                ON sewa.kode_sewa = bayar.kode_sewa
              WHERE sewa.user_plg = ?
              GROUP BY
                 sewa.kode_sewa,
@@ -59,10 +54,7 @@ class Bayar_M extends Model
                 sewa.tgl_mulai,
                 sewa.tgl_selesai,
                 sewa.wkt_ambil,
-                sewa.status_sewa,
-                bayar.jns_byr,
-                bayar.sttus_byr,
-                bayar.nominal
+                sewa.status_sewa
              ORDER BY sewa.kode_sewa DESC"
         );
 
@@ -176,18 +168,88 @@ class Bayar_M extends Model
     // Function Verifikasi Pembayaran
     public function ver_bayar($kode_bayar)
     {
+        // Memulai transaksi database
+        $this->db->begin_transaction();
+
+        // Mengambil informasi pembayaran
+        $sql = "SELECT kode_sewa, jns_byr
+                FROM bayar
+                WHERE kode_bayar = ?";
+
+        $stmt = $this->db->prepare($sql);
+
+        if (!$stmt) {
+            $this->db->rollback();
+            return false;
+        }
+
+        $stmt->bind_param("s", $kode_bayar);
+        $stmt->execute();
+
+        $data = $stmt->get_result()->fetch_assoc();
+
+        $stmt->close();
+
+        // Memastikan data pembayaran ditemukan
+        if (!$data) {
+            $this->db->rollback();
+            return false;
+        }
+
+        // Mengubah status pembayaran menjadi Lunas
         $sql = "UPDATE bayar
                 SET sttus_byr = 'Lunas',
                     tgl_wkt_ver = NOW()
                 WHERE kode_bayar = ?";
 
         $stmt = $this->db->prepare($sql);
+
+        if (!$stmt) {
+            $this->db->rollback();
+            return false;
+        }
+
         $stmt->bind_param("s", $kode_bayar);
 
         $hasil = $stmt->execute();
 
         $stmt->close();
 
-        return $hasil;
+        if (!$hasil) {
+            $this->db->rollback();
+            return false;
+        }
+
+        // Jika jenis pembayaran adalah Pelunasan,
+        // ubah status penyewaan menjadi Lunas
+        if ($data['jns_byr'] == 'Pelunasan') {
+
+            $sql = "UPDATE sewa
+                    SET status_sewa = 'Lunas'
+                    WHERE kode_sewa = ?";
+
+            $stmt = $this->db->prepare($sql);
+
+            if (!$stmt) {
+                $this->db->rollback();
+                return false;
+            }
+
+            $stmt->bind_param("s", $data['kode_sewa']);
+
+            $hasil = $stmt->execute();
+
+            $stmt->close();
+
+            if (!$hasil) {
+                $this->db->rollback();
+                return false;
+            }
+        }
+
+        // Menyimpan seluruh perubahan
+        $this->db->commit();
+
+        return true;
     }
 }
